@@ -41,7 +41,11 @@ window.addEventListener("offline", () => {
 // register service worker if supported
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js");
+    // check imported scripts (version.js) against the network, not the HTTP
+    // cache, so a new release is picked up on the next update check
+    navigator.serviceWorker.register("./service-worker.js", {
+      updateViaCache: "none",
+    });
   });
 }
 
