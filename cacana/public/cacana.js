@@ -22,6 +22,64 @@ const formatDateTime = (ms) => {
     `${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+const formatDate = (d) => {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+// parse a YYYY-MM-DD input value as local midnight
+const parseDate = (value) => {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+const renderStats = (cacas) => {
+  const fromValue = document.getElementById("statsFromInput").value;
+  const toValue = document.getElementById("statsToInput").value;
+  const error = document.getElementById("statsError");
+  const averageCell = document.getElementById("statsAveragePerDay");
+  const totalCell = document.getElementById("statsTotal");
+  const daysCell = document.getElementById("statsDays");
+
+  error.textContent = "";
+  averageCell.textContent = "";
+  totalCell.textContent = "";
+  daysCell.textContent = "";
+
+  if (!fromValue || !toValue) {
+    error.textContent = "Choose a start and end date.";
+    return;
+  }
+
+  const from = parseDate(fromValue);
+  const to = parseDate(toValue);
+  if (from > to) {
+    error.textContent = "The start date must not be after the end date.";
+    return;
+  }
+
+  // the period covers whole days, both ends included
+  const end = new Date(to);
+  end.setDate(end.getDate() + 1);
+  const days = Math.round((end - from) / (24 * 60 * 60 * 1000));
+  const startMs = from.getTime();
+  const endMs = end.getTime();
+
+  const total = cacas.filter((caca) =>
+    caca.deletedAt === null &&
+    caca.createdAt >= startMs &&
+    caca.createdAt < endMs
+  ).length;
+
+  averageCell.textContent = (total / days).toFixed(2);
+  totalCell.textContent = total;
+  daysCell.textContent = days;
+}
+
+const renderStatsFromDatabase = async () => {
+  renderStats(await getAllCacasNewestFirst());
+}
+
 const clickDeleteCacaButton = (cacaUuid) => {
   withSyncStatus(async () => {
     await deleteCaca(cacaUuid);
@@ -87,6 +145,7 @@ const syncAndRenderCacana = async () => {
   const cacas = await getAllCacasNewestFirst();
   const userColour = await getUserColour();
   renderCacaTable(cacas, userColour);
+  renderStats(cacas);
   renderUserColourSetting(userColour);
 }
 
@@ -217,6 +276,17 @@ const initialiseHomePage = () => {
 }
 
 const initialiseStatsPage = () => {
+  // default period: the last 3 months, up to and including today
+  const today = new Date();
+  const threeMonthsAgo = new Date(today);
+  threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+  document.getElementById("statsFromInput").value = formatDate(threeMonthsAgo);
+  document.getElementById("statsToInput").value = formatDate(today);
+
+  document.getElementById("statsFromInput")
+    .addEventListener("change", renderStatsFromDatabase);
+  document.getElementById("statsToInput")
+    .addEventListener("change", renderStatsFromDatabase);
 }
 
 const initialiseSettingsPage = () => {

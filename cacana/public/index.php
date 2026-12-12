@@ -162,6 +162,33 @@
       </div>
 
       <div id="statsContainer" class="d-none text-center">
+        <div class="d-flex mb-3">
+          <div class="flex-grow-1 me-1">
+            <label class="form-label" for="statsFromInput">From</label>
+            <input id="statsFromInput" class="form-control" type="date">
+          </div>
+          <div class="flex-grow-1 ms-1">
+            <label class="form-label" for="statsToInput">To</label>
+            <input id="statsToInput" class="form-control" type="date">
+          </div>
+        </div>
+        <table class="table">
+          <tbody>
+            <tr>
+              <th scope="row">Average per day</th>
+              <td id="statsAveragePerDay"></td>
+            </tr>
+            <tr>
+              <th scope="row">Total cacas</th>
+              <td id="statsTotal"></td>
+            </tr>
+            <tr>
+              <th scope="row">Days</th>
+              <td id="statsDays"></td>
+            </tr>
+          </tbody>
+        </table>
+        <p id="statsError" class="text-danger"></p>
       </div>
 
       <div id="settingsContainer" class="d-none text-center">
